@@ -1,10 +1,13 @@
 "use server";
 
 import { Resend, type CreateEmailRequestOptions } from "resend";
+import { acquisitionSchema, type Acquisition } from "@/lib/acquisition";
 import { trialRequestSchema, type TrialRequest } from "@/lib/trial-request";
+import { renderTrialRequestText } from "@/lib/trial-request-email";
 
 export async function sendTrialRequest(
-  input: TrialRequest
+  input: TrialRequest,
+  acquisition: Acquisition
 ): Promise<
   | { ok: false }
   | { ok: true; conversionTransactionId: string | null }
@@ -14,7 +17,7 @@ export async function sendTrialRequest(
     return { ok: false };
   }
 
-  const { name, email, phone, interest, company } = parsed.data;
+  const { name, email, company } = parsed.data;
 
   if (company) {
     // Keep the anti-spam response indistinguishable in the UI, but never count it.
@@ -36,16 +39,10 @@ export async function sendTrialRequest(
       to: process.env.TRIAL_REQUEST_TO ?? "contact@crossfitaslak.com",
       replyTo: email,
       subject: `Nouvelle demande de séance d'essai — ${name}`,
-      text: [
-        "Nouvelle demande de séance d'essai gratuite",
-        "",
-        `Nom : ${name}`,
-        `Email : ${email}`,
-        `Téléphone : ${phone}`,
-        `Intérêt : ${interest === "hyrox" ? "Hyrox" : "CrossFit"}`,
-        "",
-        "Envoyée depuis crossfitaslak.com",
-      ].join("\n"),
+      text: renderTrialRequestText(
+        parsed.data,
+        acquisitionSchema.parse(acquisition)
+      ),
     },
     // Resend applies no default timeout; its option types don't declare
     // `signal` but it forwards request options to native fetch.

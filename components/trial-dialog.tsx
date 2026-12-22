@@ -5,6 +5,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { sendTrialRequest } from "@/app/actions/trial-request";
+import { getAcquisition } from "@/lib/acquisition";
+import { useConsent } from "@/lib/consent";
 import { trialRequestSchema, type TrialRequest } from "@/lib/trial-request";
 import { useHomeType } from "@/components/home-content";
 import { TrialSuccess } from "@/components/trial-success";
@@ -39,6 +41,7 @@ export function TrialForm({
   onSuccess?: (conversionTransactionId: string | null) => void;
 }) {
   const [type] = useHomeType();
+  const consent = useConsent();
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
 
   const form = useForm<TrialRequest>({
@@ -55,7 +58,10 @@ export function TrialForm({
   async function onSubmit(data: TrialRequest) {
     setStatus("sending");
     try {
-      const result = await sendTrialRequest({ ...data, interest: type });
+      const result = await sendTrialRequest(
+        { ...data, interest: type },
+        getAcquisition(window.location.href, consent?.analytics ?? false)
+      );
       if (result.ok) {
         onSuccess?.(result.conversionTransactionId);
         return;
@@ -165,8 +171,14 @@ export function TrialForm({
   );
 }
 
-export function TrialDialog({ children }: { children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
+export function TrialDialog({
+  children,
+  defaultOpen = false,
+}: {
+  children: React.ReactNode;
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
   const [submission, setSubmission] = useState<{
     conversionTransactionId: string | null;
   } | null>(null);

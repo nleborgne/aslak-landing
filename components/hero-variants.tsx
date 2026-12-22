@@ -1,8 +1,10 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useHomeContent } from "@/components/home-content";
 import { Button } from "@/components/ui/button";
 import { TrialDialog } from "@/components/trial-dialog";
+import { isCampaignArrival } from "@/lib/acquisition";
 
 // Shared inline star rating (mobile-first, brand-colored)
 function Stars({ score = 4.8 }: { score?: number }) {
@@ -40,6 +42,7 @@ function Stars({ score = 4.8 }: { score?: number }) {
 
 export function HeroFullBleed() {
   const content = useHomeContent();
+  const searchParams = useSearchParams();
   return (
     <section className="relative -mt-px min-h-[88svh] sm:min-h-[600px] overflow-hidden">
       <img
@@ -63,12 +66,12 @@ export function HeroFullBleed() {
           {content.hero.description}
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <TrialDialog>
+          <TrialDialog defaultOpen={isCampaignArrival(searchParams)}>
             <Button size="lg" className="w-full sm:w-auto">
               {content.cta.primary}
             </Button>
           </TrialDialog>
-          <a href="/#planning" className="w-full sm:w-auto">
+          <a href="#planning" className="w-full sm:w-auto">
             <Button variant="ghost" size="lg" className="w-full">
               {content.cta.secondary}
             </Button>

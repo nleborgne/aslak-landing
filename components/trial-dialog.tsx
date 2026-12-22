@@ -5,8 +5,10 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { sendTrialRequest } from "@/app/actions/trial-request";
+import { CookieConsentPanel } from "@/components/cookie-consent";
 import { getAcquisition } from "@/lib/acquisition";
 import { useConsent } from "@/lib/consent";
+import { cn } from "@/lib/utils";
 import { trialRequestSchema, type TrialRequest } from "@/lib/trial-request";
 import { useHomeType } from "@/components/home-content";
 import { TrialSuccess } from "@/components/trial-success";
@@ -178,6 +180,7 @@ export function TrialDialog({
   children: React.ReactNode;
   defaultOpen?: boolean;
 }) {
+  const consent = useConsent();
   const [open, setOpen] = useState(defaultOpen);
   const [submission, setSubmission] = useState<{
     conversionTransactionId: string | null;
@@ -193,7 +196,14 @@ export function TrialDialog({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-w-md">
+      {/* Aucun transform ici, même animé : la bannière fixed se calerait sur la modale */}
+      <DialogContent
+        className={cn(
+          "inset-0 m-auto h-fit max-h-dvh max-w-md translate-x-0 translate-y-0 transform-none overflow-y-auto !animate-fade-in",
+          consent === null &&
+            "bottom-56 max-h-[calc(100dvh-14rem)] sm:bottom-44 sm:max-h-[calc(100dvh-11rem)]"
+        )}
+      >
         {submission ? (
           <TrialSuccess
             variant="dialog"
@@ -216,6 +226,7 @@ export function TrialDialog({
             />
           </>
         )}
+        <CookieConsentPanel />
       </DialogContent>
     </Dialog>
   );

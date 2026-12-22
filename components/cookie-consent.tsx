@@ -134,7 +134,8 @@ export function CookiePreferencesDialog({
   );
 }
 
-export function CookieBanner() {
+// Aussi rendu dans la modale d'essai : hors d'elle, Radix rend la page inerte
+export function CookieConsentPanel() {
   const consent = useConsent();
   const [preferencesOpen, setPreferencesOpen] = useState(false);
 
@@ -142,43 +143,54 @@ export function CookieBanner() {
     return null;
   }
 
-  // z-40 : les dialogs Radix (z-50), dont le formulaire d'essai, passent au-dessus
+  return (
+    <section
+      aria-label="Consentement aux cookies"
+      className="fixed inset-x-2 bottom-2 z-40 mx-auto max-w-3xl rounded-lg border bg-background p-3 shadow-lg sm:inset-x-4 sm:bottom-4 sm:p-4"
+    >
+      <p className="text-xs sm:text-sm">
+        Nous utilisons des cookies pour mesurer l&rsquo;audience du site, ainsi
+        que l&rsquo;efficacité de nos publicités et la personnalisation des
+        annonces ({AD_PARTNERS}). Vous pouvez les accepter, les refuser ou
+        personnaliser vos choix, puis les modifier à tout moment via le lien
+        «&nbsp;Gestion des cookies&nbsp;».
+      </p>
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:justify-end">
+        <Button size="sm" onClick={() => saveConsent(DENY_ALL)}>
+          Tout refuser
+        </Button>
+        <Button size="sm" onClick={() => saveConsent(ACCEPT_ALL)}>
+          Tout accepter
+        </Button>
+        <CookiePreferencesDialog
+          open={preferencesOpen}
+          onOpenChange={setPreferencesOpen}
+        >
+          <Button
+            size="sm"
+            variant="ghost"
+            className="col-span-2 sm:order-first"
+          >
+            Personnaliser
+          </Button>
+        </CookiePreferencesDialog>
+      </div>
+    </section>
+  );
+}
+
+export function CookieBanner() {
+  const consent = useConsent();
+
+  if (consent !== null) {
+    return null;
+  }
+
   return (
     <>
       {/* Réserve la hauteur de la bannière pour pouvoir faire défiler le contenu au-dessus */}
       <div aria-hidden className="h-56 sm:h-44" />
-      <section
-        aria-label="Consentement aux cookies"
-        className="fixed inset-x-2 bottom-2 z-40 mx-auto max-w-3xl rounded-lg border bg-background p-3 shadow-lg sm:inset-x-4 sm:bottom-4 sm:p-4"
-      >
-        <p className="text-xs sm:text-sm">
-          Nous utilisons des cookies pour mesurer l&rsquo;audience du site, ainsi
-          que l&rsquo;efficacité de nos publicités et la personnalisation des
-          annonces ({AD_PARTNERS}). Vous pouvez les accepter, les refuser ou
-          personnaliser vos choix, puis les modifier à tout moment via le lien
-          «&nbsp;Gestion des cookies&nbsp;».
-        </p>
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:justify-end">
-          <Button size="sm" onClick={() => saveConsent(DENY_ALL)}>
-            Tout refuser
-          </Button>
-          <Button size="sm" onClick={() => saveConsent(ACCEPT_ALL)}>
-            Tout accepter
-          </Button>
-          <CookiePreferencesDialog
-            open={preferencesOpen}
-            onOpenChange={setPreferencesOpen}
-          >
-            <Button
-              size="sm"
-              variant="ghost"
-              className="col-span-2 sm:order-first"
-            >
-              Personnaliser
-            </Button>
-          </CookiePreferencesDialog>
-        </div>
-      </section>
+      <CookieConsentPanel />
     </>
   );
 }
